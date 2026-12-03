@@ -2,6 +2,8 @@
 
 Landing page responsiva em React e Tailwind CSS, pronta para GitHub e Vercel. O formulário cria uma tarefa na lista configurada do ClickUp por uma função server-side em `/api/leads`.
 
+As decisões têm subpáginas compartilháveis: aceite em `/obrigado` e motivo para continuar no plano atual em `/motivo`. Os CTAs ficam logo abaixo da calculadora. O simulador acompanha os planos públicos Start, Pro e Max: 2, 5 e 10 usuários incluídos; usuários adicionais usam o valor publicado no site Microsistec.
+
 ## Requisitos
 
 - Node.js 20.19+ ou 22.12+
@@ -23,17 +25,20 @@ As funções em `api/` são executadas pelo Vercel. Para testar a integração l
 3. Em **Settings → Environment Variables**, adicione `CLICKUP_API_TOKEN` e `CLICKUP_LIST_ID` para os ambientes desejados.
 4. Faça um novo deploy após configurar as variáveis.
 
-O `api/leads.js` é reconhecido pela Vercel como função Node.js. Não crie variáveis `VITE_*` para credenciais: tudo com prefixo `VITE_` pode ser incluído no código público do navegador.
+O `api/leads.js` é reconhecido pela Vercel como função Node.js. As variáveis antigas `VITE_CLICKUP_*` não configuram essa função: use exatamente `CLICKUP_API_TOKEN` e `CLICKUP_LIST_ID` nas variáveis de ambiente da Vercel e publique um novo deploy. A resposta 503 do endpoint indica que uma ou ambas estão ausentes.
+
+O `vercel.json` encaminha `/obrigado` e `/motivo` ao `index.html` para que as rotas funcionem também quando abertas diretamente ou atualizadas. A Vercel documenta esse padrão de rewrite para SPAs em [Vite](https://vercel.com/docs/frameworks/frontend/vite).
+
+Se a lista tiver campos personalizados, configure também `CLICKUP_CUSTOM_FIELD_IDS` como um objeto JSON com IDs de campo por chave, por exemplo `{"name":"ID","email":"ID","phone":"ID","company":"ID","lead_type":"ID","current_plan":"ID","plan":"ID","users":"ID","albert":"ID","reason":"ID","observations":"ID"}`. Use IDs reais e tipos compatíveis com os valores. Sem esse mapa, todos os campos e observações continuam sendo registrados com rótulos na descrição da tarefa. A API do ClickUp aceita campos personalizados ao criar a tarefa; os IDs e a aplicabilidade dependem dos campos existentes nessa lista ([documentação oficial](https://developer.clickup.com/reference/createtask)).
 
 ## ClickUp
 
-Crie ou selecione a lista do funil e copie o ID da lista para `CLICKUP_LIST_ID`. Ao enviar o formulário, o endpoint cria uma tarefa na lista, com os dados de contato, plano simulado, quantidade de usuários e escolha de IA na descrição.
+Crie ou selecione a lista do funil e copie o ID da lista para `CLICKUP_LIST_ID`. Os dois caminhos — aceitar o upgrade ou continuar no plano atual — criam uma tarefa na lista com nome, contato, imobiliária, plano atual e recomendado, usuários, Albert IA, motivo e observações. O título diferencia a decisão e o corpo traz todos os dados; IDs de campos personalizados são opcionais.
 
 O token mencionado na conversa anterior foi exposto como variável de frontend. Revogue esse token no ClickUp e gere outro antes de publicar. Nunca coloque tokens reais no repositório, no `.env.example` ou em variáveis com prefixo `VITE_`.
 
 ## Estrutura
 
-- `src/main.jsx`: landing page, simulador e formulário
-- `src/styles.css`: estilos responsivos com Tailwind CSS
+- `index.html`: página original da campanha, com formulários e rotas
 - `api/leads.js`: função server-side de integração com ClickUp
 - `.env.example`: nomes das variáveis necessárias, sem segredos

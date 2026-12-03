@@ -8,7 +8,12 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método não permitido.' })
   const token = process.env.CLICKUP_API_TOKEN
   const listId = process.env.CLICKUP_LIST_ID
-  if (!token || !listId) return res.status(503).json({ error: 'O formulário ainda não está configurado. Tente novamente mais tarde.' })
+  const missing = [!token && 'CLICKUP_API_TOKEN', !listId && 'CLICKUP_LIST_ID'].filter(Boolean)
+  if (missing.length) {
+    return res.status(503).json({
+      error: `Configure ${missing.join(' e ')} nas Environment Variables da Vercel e publique um novo deploy.`,
+    })
+  }
 
   let lead = req.body
   if (typeof lead === 'string') {
@@ -24,24 +29,55 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Confira seu nome, e-mail e WhatsApp com DDD.' })
   }
   const users = Number(lead.users)
-  if (!Number.isInteger(users) || users < 1 || users > 30) return res.status(400).json({ error: 'Quantidade de usuários inválida.' })
+  if (!Number.isInteger(users) || users < 1 || users > 40) return res.status(400).json({ error: 'Quantidade de usuários inválida.' })
 
+  const leadType = lead.type === 'recusa' ? 'recusa' : 'upgrade'
   const plan = clean(lead.plan, 60) || 'Não informado'
   const company = clean(lead.company, 120) || 'Não informada'
+  const client = clean(lead.client, 160) || 'Não informado'
+  const reason = clean(lead.reason, 300) || 'Não informado'
+  const observations = clean(lead.more || lead.observations, 2000) || 'Nenhuma observação informada'
+  const currentPlan = clean(lead.currentPlan, 80) || 'Não informado'
   const monthlyPrice = Number(lead.monthlyPrice)
+  const fieldIds = readCustomFieldIds(process.env.CLICKUP_CUSTOM_FIELD_IDS)
+  if (fieldIds === null) {
+    return res.status(503).json({ error: 'CLICKUP_CUSTOM_FIELD_IDS precisa conter um JSON válido com os IDs dos campos personalizados.' })
+  }
   const description = [
     'Lead recebido pela landing page Microsistec — O Gigante Acordou 2027.',
-    '', `Nome: ${name}`, `E-mail: ${email}`, `WhatsApp: ${phone}`, `Imobiliária: ${company}`,
-    '', `Plano simulado: ${plan}`, `Usuários: ${users}`, `Albert IA: ${lead.albert ? 'Sim' : 'Não'}`,
+    '', `Interesse: ${leadType === 'recusa' ? 'Preferiu continuar no plano atual' : 'Aceitou conversar sobre upgrade'}`,
+    `Cliente/conta: ${client}`, `Nome: ${name}`, `E-mail: ${email}`, `WhatsApp: ${phone}`, `Imobiliária: ${company}`,
+    '', `Plano atual: ${currentPlan}`, `Plano recomendado: ${plan}`, `Usuários: ${users}`, `Albert IA: ${lead.albert ? 'Sim' : 'Não'}`,
     `Valor mensal simulado: ${Number.isFinite(monthlyPrice) ? `R$ ${monthlyPrice.toFixed(2)}` : 'Não informado'}`,
+    `Motivo informado: ${reason}`, `Observações: ${observations}`,
     `Origem: ${clean(lead.source, 500) || 'Landing page Microsistec'}`,
   ].join('\n')
+  const fieldValues = {
+    name,
+    email,
+    phone: phoneForClickUp(phone),
+    company,
+    lead_type: leadType === 'recusa' ? 'Preferiu continuar no plano atual' : 'Aceitou conversar sobre upgrade',
+    current_plan: currentPlan,
+    plan,
+    users,
+    albert: Boolean(lead.albert),
+    reason,
+    observations,
+  }
+  const custom_fields = Object.entries(fieldValues)
+    .filter(([key, value]) => fieldIds[key] && value !== '' && value !== null && value !== undefined)
+    .map(([key, value]) => ({ id: fieldIds[key], value }))
 
   try {
     const response = await fetch(`https://api.clickup.com/api/v2/list/${encodeURIComponent(listId)}/task`, {
       method: 'POST',
       headers: { Authorization: token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: `Lead LP Microsistec — ${name}`, description }),
+      body: JSON.stringify({
+        name: `Lead Microsistec — ${leadType === 'recusa' ? 'Continuar no plano atual' : 'Aceitou upgrade'} — ${name}`,
+        description,
+        ...(custom_fields.length ? { custom_fields } : {}),
+      }),
     })
     if (!response.ok) {
       const detail = await response.text()
@@ -58,4 +94,21 @@ export default async function handler(req, res) {
 
 function clean(value, limit) {
   return typeof value === 'string' ? value.trim().replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, limit) : ''
+}
+
+function readCustomFieldIds(raw) {
+  if (!raw?.trim()) return {}
+  try {
+    const ids = JSON.parse(raw)
+    if (!ids || typeof ids !== 'object' || Array.isArray(ids)) return null
+    return Object.fromEntries(Object.entries(ids).map(([key, value]) => [key, clean(value, 100)]))
+  } catch {
+    return null
+  }
+}
+
+function phoneForClickUp(phone) {
+  const digits = phone.replace(/\D/g, '')
+  if (!digits) return ''
+  return digits.startsWith('55') ? `+${digits}` : `+55${digits}`
 }

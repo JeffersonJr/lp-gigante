@@ -4,11 +4,11 @@ import { ArrowDown, ArrowRight, Check, ChevronDown, CircleCheck, Cpu, Globe2, He
 import './styles.css'
 
 const logo = 'https://t9013450864.p.clickup-attachments.com/t9013450864/156a8824-9cb0-5f40-89e8-89fe35ead795/asset-a05f50ffa2ff17c1.svg?view=open'
+const novidades = ['IA para anúncios', 'Evolução do CRM', 'Banco de leads', 'Match inteligente', 'Relatório de qualidade dos anúncios', 'Relatório de qualidade dos leads', 'Gestor Copiloto', 'Novo Site Premium']
 const plans = [
-  { name: 'Essencial', limit: 3, price: 349, note: 'Para começar a crescer', features: ['IA para anúncios', 'Evolução do CRM', 'Banco de leads'] },
-  { name: 'Profissional', limit: 8, price: 649, note: 'Mais recursos para sua equipe', features: ['Tudo do Essencial', 'Match inteligente', 'Relatórios de qualidade', 'Qualificação de leads'] },
-  { name: 'Premium', limit: 15, price: 1090, note: 'Performance em outro nível', features: ['Tudo do Profissional', 'Gestor Copiloto', 'Novo Site Premium', 'Mais inteligência para decidir'] },
-  { name: 'Gigante', limit: Infinity, price: 1690, note: 'A experiência completa', features: ['Tudo do Premium', 'Albert IA no WhatsApp', 'Automação de atendimento', 'Créditos de IA de boas-vindas'] },
+  { name: 'Start', limit: 2, price: 297, note: 'Para começar a crescer', features: novidades },
+  { name: 'Pro', limit: 5, price: 498, note: 'Mais recursos para sua equipe', features: novidades },
+  { name: 'Max', limit: 10, price: 997, note: 'Performance em outro nível', features: novidades },
 ]
 const fmt = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 
@@ -19,7 +19,7 @@ function App() {
   const [sending, setSending] = useState(false)
   const [result, setResult] = useState('')
   const plan = plans.find((item) => users <= item.limit) || plans.at(-1)
-  const total = plan.price + (albert ? 390 : 0)
+  const total = plan.price + Math.max(0, users - plan.limit) * 49.9 + (albert ? 390 : 0)
   const scrollToForm = () => document.querySelector('#simulacao')?.scrollIntoView({ behavior: 'smooth' })
 
   async function submitLead(event) {
