@@ -44,3 +44,14 @@ O token mencionado na conversa anterior foi exposto como variável de frontend. 
 - `index.html`: página original da campanha, com formulários e rotas
 - `api/leads.js`: função server-side de integração com ClickUp
 - `.env.example`: nomes das variáveis necessárias, sem segredos
+
+## Estrutura React + Tailwind
+
+A landing page roda no Vite com React e Tailwind CSS v4. O conteúdo, a calculadora, as rotas de decisão, o mockup animado e os formulários foram preservados na aplicação.
+
+- `src/main.jsx`: entrada da aplicação.
+- `src/App.jsx`: aplicação React preservada da landing aprovada.
+- `src/styles.css`: estilos Tailwind e identidade visual da campanha.
+- `src/lead-integration.js`: envio dos formulários para `/api/leads` e máscara de telefone.
+
+Para trabalhar localmente, use `npm run dev`. A Vercel instala as dependências e publica o resultado de `npm run build`.
