@@ -65,6 +65,15 @@ export default async function handler(req, res) {
     reason,
     observations,
   }
+  const decisionTag = leadType === 'recusa' ? 'Declinou' : 'Aceitou'
+  let tagName = ''
+  try {
+    await ensureDecisionTag(token, listId, decisionTag, leadType === 'recusa' ? '#C62828' : '#16803C')
+    tagName = decisionTag
+  } catch (error) {
+    // Preserve the lead even if ClickUp tag configuration is unavailable.
+    console.error('ClickUp decision tag setup failed:', error)
+  }
   const custom_fields = Object.entries(fieldValues)
     .filter(([key, value]) => fieldIds[key] && value !== '' && value !== null && value !== undefined)
     .map(([key, value]) => ({ id: fieldIds[key], value }))
@@ -76,6 +85,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         name: `Lead Microsistec — ${leadType === 'recusa' ? 'Continuar no plano atual' : 'Aceitou upgrade'} — ${name}`,
         description,
+        ...(tagName ? { tags: [tagName] } : {}),
         ...(custom_fields.length ? { custom_fields } : {}),
       }),
     })
@@ -90,6 +100,37 @@ export default async function handler(req, res) {
     console.error('ClickUp request failed:', error)
     return res.status(502).json({ error: 'Não conseguimos registrar seus dados agora. Tente novamente em instantes.' })
   }
+}
+
+async function ensureDecisionTag(token, listId, tagName, backgroundColor) {
+  const headers = { Authorization: token, 'Content-Type': 'application/json' }
+  const list = await clickUpJson(`https://api.clickup.com/api/v2/list/${encodeURIComponent(listId)}`, { method: 'GET', headers })
+  const spaceId = list?.space?.id
+  if (!spaceId) throw new Error('A lista do ClickUp não informou o Space ID.')
+
+  const tagsUrl = `https://api.clickup.com/api/v2/space/${encodeURIComponent(spaceId)}/tag`
+  const spaceTags = await clickUpJson(tagsUrl, { method: 'GET', headers })
+  const existingTag = (Array.isArray(spaceTags?.tags) ? spaceTags.tags : []).find((tag) => tag.name === tagName)
+  const tag = { name: tagName, tag_fg: '#FFFFFF', tag_bg: backgroundColor }
+
+  if (existingTag) {
+    if (existingTag.tag_fg?.toUpperCase() === tag.tag_fg && existingTag.tag_bg?.toUpperCase() === tag.tag_bg) return
+    await clickUpJson(`${tagsUrl}/${encodeURIComponent(tagName)}`, {
+      method: 'PUT', headers, body: JSON.stringify({ tag }),
+    })
+    return
+  }
+
+  await clickUpJson(tagsUrl, { method: 'POST', headers, body: JSON.stringify({ tag }) })
+}
+
+async function clickUpJson(url, options) {
+  const response = await fetch(url, options)
+  const body = await response.text()
+  let data = {}
+  try { data = body ? JSON.parse(body) : {} } catch { data = { message: body } }
+  if (!response.ok) throw new Error(`ClickUp ${response.status}: ${JSON.stringify(data).slice(0, 300)}`)
+  return data
 }
 
 function clean(value, limit) {

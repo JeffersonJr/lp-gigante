@@ -35,6 +35,8 @@ Se a lista tiver campos personalizados, configure também `CLICKUP_CUSTOM_FIELD_
 
 Crie ou selecione a lista do funil e copie o ID da lista para `CLICKUP_LIST_ID`. Os dois caminhos — aceitar o upgrade ou continuar no plano atual — criam uma tarefa na lista com nome, contato, imobiliária, plano atual e recomendado, usuários, Albert IA, motivo e observações. O título diferencia a decisão e o corpo traz todos os dados; IDs de campos personalizados são opcionais.
 
+Cada nova tarefa também recebe uma tag de decisão: `Aceitou` em verde para quem aceita conversar sobre o upgrade e `Declinou` em vermelho para quem prefere continuar no plano atual. A função cria ou atualiza essas tags no Space da lista antes de criar a tarefa.
+
 O token mencionado na conversa anterior foi exposto como variável de frontend. Revogue esse token no ClickUp e gere outro antes de publicar. Nunca coloque tokens reais no repositório, no `.env.example` ou em variáveis com prefixo `VITE_`.
 
 ## Estrutura
