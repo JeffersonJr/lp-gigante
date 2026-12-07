@@ -294,7 +294,7 @@ html,body{height:100%}body{margin:0}#root{height:100dvh;overflow:auto;scroll-beh
 /* Keep the platform novelty cards responsive regardless of utility ordering. */
 .novelty-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (min-width: 48rem) {
   .novelty-grid {
@@ -304,5 +304,26 @@ html,body{height:100%}body{margin:0}#root{height:100dvh;overflow:auto;scroll-beh
 @media (min-width: 64rem) {
   .novelty-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .novelty-grid .novelty-card > div:first-child {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .novelty-grid .novelty-area-label {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .novelty-grid .novelty-status {
+    max-width: 100%;
+    white-space: normal;
+    padding: 0.2rem 0.45rem;
+    font-size: 0.62rem;
+    line-height: 1.25;
   }
 }
