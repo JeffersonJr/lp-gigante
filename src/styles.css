@@ -288,3 +288,5 @@ html,body{height:100%}body{margin:0}#root{height:100dvh;overflow:auto;scroll-beh
 .novelty-area-label { display:inline-flex;align-items:center;gap:.45rem; }
 .novelty-area-icon { display:inline-grid;width:1.35rem;height:1.35rem;flex:0 0 1.35rem;place-items:center;border:1px solid rgb(131 220 214 / 20%);border-radius:.4rem;background:rgb(131 220 214 / 9%);color:#83dcd6;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.78rem;line-height:1; }
 .novelty-status { display:inline-flex;width:max-content;align-items:center;white-space:nowrap;border:1px solid rgb(131 220 214 / 26%);border-radius:999px;background:rgb(131 220 214 / 11%);padding:.3rem .65rem;color:#9ae7e1;font-size:.7rem;font-weight:700;line-height:1.2; }
+
+.novelty-grid .novelty-card { border: 1px solid rgb(131 220 214 / 42%); }
