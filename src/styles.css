@@ -290,3 +290,19 @@ html,body{height:100%}body{margin:0}#root{height:100dvh;overflow:auto;scroll-beh
 .novelty-status { display:inline-flex;width:max-content;align-items:center;white-space:nowrap;border:1px solid rgb(131 220 214 / 26%);border-radius:999px;background:rgb(131 220 214 / 11%);padding:.3rem .65rem;color:#9ae7e1;font-size:.7rem;font-weight:700;line-height:1.2; }
 
 .novelty-grid .novelty-card { border: 1px solid rgb(131 220 214 / 42%); }
+
+/* Keep the platform novelty cards responsive regardless of utility ordering. */
+.novelty-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 48rem) {
+  .novelty-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .novelty-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
