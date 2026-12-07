@@ -273,3 +273,18 @@ html,body{height:100%}body{margin:0}#root{height:100dvh;overflow:auto;scroll-beh
 }
 
 .premium-site-browser{width:100%;overflow:hidden;border:1px solid #d5dce5;border-radius:18px;background:#fff;box-shadow:0 22px 60px rgba(10,31,57,.14)}.premium-site-chrome{height:48px;display:flex;align-items:center;gap:18px;padding:0 18px;background:#f3f5f8;border-bottom:1px solid #dfe4ea}.premium-site-controls{display:flex;gap:7px;flex:none}.premium-site-dot{width:10px;height:10px;border-radius:50%}.premium-site-dot-red{background:#ff6058}.premium-site-dot-yellow{background:#ffbd2e}.premium-site-dot-green{background:#28c840}.premium-site-address{width:min(560px,72%);height:28px;display:flex;align-items:center;justify-content:center;margin:auto;padding:0 12px;overflow:hidden;border:1px solid #e0e4e9;border-radius:7px;background:#fff;color:#637083;font:12px/1.2 Inter,Arial,sans-serif;white-space:nowrap;text-overflow:ellipsis}.premium-site-viewport{--premium-frame-height:clamp(360px,38vw,560px);position:relative;width:100%;height:var(--premium-frame-height);overflow:hidden;background:#fff}.premium-house-page{display:block;width:100%;height:auto;max-width:none;transform:translateY(0);animation:premium-house-scroll 42s ease-in-out infinite alternate;will-change:transform;--premium-scroll-end:calc(-100% + var(--premium-frame-height))}@keyframes premium-house-scroll{0%,8%{transform:translateY(0)}100%{transform:translateY(var(--premium-scroll-end))}}@media(max-width:640px){.premium-site-chrome{height:42px;padding:0 12px}.premium-site-address{width:70%;font-size:10px}.premium-site-viewport{--premium-frame-height:clamp(320px,90vw,420px)}}@media(prefers-reduced-motion:reduce){.premium-house-page{animation:none}}
+
+
+/* The novelty table switches to compact cards on smaller screens. */
+.novelty-table-desktop { display: none; }
+.novelty-cards { display: grid; }
+@media (min-width: 64rem) {
+  .novelty-table-desktop { display: table; }
+  .novelty-cards { display: none; }
+}
+
+
+/* Compact novelty labels, category icons and availability tags. */
+.novelty-area-label { display:inline-flex;align-items:center;gap:.45rem; }
+.novelty-area-icon { display:inline-grid;width:1.35rem;height:1.35rem;flex:0 0 1.35rem;place-items:center;border:1px solid rgb(131 220 214 / 20%);border-radius:.4rem;background:rgb(131 220 214 / 9%);color:#83dcd6;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.78rem;line-height:1; }
+.novelty-status { display:inline-flex;width:max-content;align-items:center;white-space:nowrap;border:1px solid rgb(131 220 214 / 26%);border-radius:999px;background:rgb(131 220 214 / 11%);padding:.3rem .65rem;color:#9ae7e1;font-size:.7rem;font-weight:700;line-height:1.2; }
